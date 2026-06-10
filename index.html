@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DS476 — Assignments & Project Flash Cards</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #f6f8fa;
+    --surface: #ffffff;
+    --surface2: #f0f2f5;
+    --border: #d0d7de;
+    --border-soft: #e8ecf0;
+    --accent: #0969da;
+    --accent-light: #dbeafe;
+    --green: #1a7f37;
+    --green-light: #dcfce7;
+    --orange: #bc4c00;
+    --orange-light: #fff1e5;
+    --purple: #6639ba;
+    --purple-light: #ede9fe;
+    --red: #cf222e;
+    --red-light: #ffebe9;
+    --teal: #0e7490;
+    --teal-light: #e0f7fa;
+    --pink: #9a0f6c;
+    --pink-light: #fce7f3;
+    --text: #1f2328;
+    --text-muted: #656d76;
+    --text-soft: #8c959f;
+    --shadow-card: 0 2px 8px rgba(0,0,0,.06), 0 8px 32px rgba(0,0,0,.05);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', -apple-system, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 28px 16px 48px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 24px;
+    width: 100%;
+    max-width: 760px;
+  }
+
+  .logo-row {
+    display: flex; align-items: center; justify-content: center;
+    gap: 8px; margin-bottom: 8px;
+  }
+
+  .badge {
+    background: #0078d4; color: white;
+    font-size: 11px; font-weight: 700; padding: 3px 9px;
+    border-radius: 6px; letter-spacing: 0.5px;
+  }
+
+  h1 { font-size: 21px; font-weight: 700; color: var(--text); letter-spacing: -0.3px; }
+  .subtitle { color: var(--text-muted); font-size: 13px; margin-top: 4px; }
+
+  /* FILTER */
+  .filter-bar {
+    display: flex; gap: 6px; flex-wrap: wrap;
+    justify-content: center; margin-bottom: 18px;
+    width: 100%; max-width: 760px;
+  }
+
+  .filter-btn {
+    padding: 5px 13px; border-radius: 20px;
+    border: 1.5px solid var(--border);
+    background: var(--surface); color: var(--text-muted);
+    font-size: 12px; font-family: inherit; font-weight: 600;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .filter-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+  .filter-btn.active[data-tag="all"]   { background: var(--text);   border-color: var(--text);   color: white; }
+  .filter-btn.active[data-tag="a1"]    { background: var(--orange); border-color: var(--orange); color: white; }
+  .filter-btn.active[data-tag="a2"]    { background: var(--green);  border-color: var(--green);  color: white; }
+  .filter-btn.active[data-tag="a3"]    { background: var(--purple); border-color: var(--purple); color: white; }
+  .filter-btn.active[data-tag="p1"]    { background: var(--teal);   border-color: var(--teal);   color: white; }
+  .filter-btn.active[data-tag="devops"]{ background: var(--pink);   border-color: var(--pink);   color: white; }
+
+  /* STATS */
+  .stats-row {
+    display: flex; gap: 8px; justify-content: center;
+    width: 100%; max-width: 760px; margin-bottom: 12px; flex-wrap: wrap;
+  }
+  .stat-chip {
+    padding: 4px 12px; border-radius: 16px; font-size: 12px;
+    font-weight: 600; border: 1.5px solid;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .chip-know   { background: var(--green-light);  color: var(--green);  border-color: #bbf7d0; }
+  .chip-review { background: var(--red-light);    color: var(--red);    border-color: #fecaca; }
+  .chip-total  { background: var(--accent-light); color: var(--accent); border-color: #bfdbfe; }
+
+  /* PROGRESS */
+  .progress-wrap { width: 100%; max-width: 760px; margin-bottom: 16px; }
+  .progress-meta {
+    display: flex; justify-content: space-between;
+    font-size: 11px; color: var(--text-soft); margin-bottom: 5px;
+  }
+  .progress-track { height: 5px; background: var(--border-soft); border-radius: 99px; overflow: hidden; }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent) 0%, #6366f1 100%);
+    transition: width 0.4s ease; border-radius: 99px;
+  }
+
+  /* CARD */
+  .card-area { width: 100%; max-width: 760px; perspective: 1200px; margin-bottom: 18px; }
+
+  .card {
+    width: 100%; min-height: 250px;
+    position: relative; transform-style: preserve-3d;
+    transition: transform 0.5s cubic-bezier(0.4,0.2,0.2,1);
+    cursor: pointer;
+  }
+  .card.flipped { transform: rotateY(180deg); }
+
+  .card-face {
+    position: absolute; width: 100%; min-height: 250px;
+    backface-visibility: hidden; border-radius: 16px;
+    border: 1.5px solid var(--border);
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    padding: 32px 36px; text-align: center;
+    box-shadow: var(--shadow-card);
+  }
+
+  .card-front { background: var(--surface); }
+  .card-back  { background: #f0fdf4; border-color: #bbf7d0; transform: rotateY(180deg); }
+
+  .card-tag {
+    position: absolute; top: 14px; right: 16px;
+    font-size: 10px; font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase; padding: 3px 9px;
+    border-radius: 10px; border: 1.5px solid;
+  }
+  .tag-a1     { background: var(--orange-light); color: var(--orange); border-color: #fed7aa; }
+  .tag-a2     { background: var(--green-light);  color: var(--green);  border-color: #bbf7d0; }
+  .tag-a3     { background: var(--purple-light); color: var(--purple); border-color: #ddd6fe; }
+  .tag-p1     { background: var(--teal-light);   color: var(--teal);   border-color: #99f6e4; }
+  .tag-devops { background: var(--pink-light);   color: var(--pink);   border-color: #fbcfe8; }
+
+  .card-number {
+    position: absolute; top: 14px; left: 16px;
+    font-size: 11px; color: var(--text-soft);
+    font-family: 'JetBrains Mono', monospace; font-weight: 500;
+  }
+  .card-hint {
+    position: absolute; bottom: 14px;
+    color: var(--text-soft); font-size: 11px;
+  }
+  .card-question { font-size: 18px; font-weight: 600; line-height: 1.55; color: var(--text); max-width: 620px; }
+  .answer-label {
+    font-size: 10px; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--green); margin-bottom: 12px;
+  }
+  .card-answer { font-size: 14.5px; line-height: 1.75; color: #1e3a2e; max-width: 620px; }
+  .card-answer b { color: var(--text); }
+
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--accent-light); color: var(--accent);
+    padding: 1px 6px; border-radius: 4px; font-size: 12.5px;
+    border: 1px solid #bfdbfe;
+  }
+
+  /* CONTROLS */
+  .controls {
+    display: flex; gap: 10px; align-items: center;
+    justify-content: center; width: 100%; max-width: 760px;
+    margin-bottom: 10px; flex-wrap: wrap;
+  }
+  .nav-controls {
+    display: flex; gap: 10px; justify-content: center;
+    width: 100%; max-width: 760px; margin-bottom: 12px;
+  }
+
+  .btn {
+    padding: 9px 20px; border-radius: 10px;
+    border: 1.5px solid var(--border); background: var(--surface);
+    color: var(--text); font-size: 13.5px;
+    font-family: inherit; font-weight: 600;
+    cursor: pointer; transition: all 0.15s;
+    display: flex; align-items: center; gap: 6px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.05);
+  }
+  .btn:hover  { background: var(--surface2); border-color: var(--text-muted); }
+  .btn:active { transform: scale(0.97); }
+
+  .btn-know   { background: var(--green); border-color: var(--green); color: white; }
+  .btn-know:hover  { background: #15803d; border-color: #15803d; }
+  .btn-review { border-color: var(--red); color: var(--red); background: var(--red-light); }
+  .btn-review:hover { background: #fee2e2; }
+  .btn-nav    { flex: 1; max-width: 140px; color: var(--text-muted); }
+  .btn-nav:disabled { opacity: 0.35; cursor: default; pointer-events: none; }
+
+  .kb-hint { color: var(--text-soft); font-size: 11px; text-align: center; margin-bottom: 20px; }
+  kbd {
+    background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: 5px; padding: 1px 6px;
+    font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    box-shadow: 0 1px 0 var(--border); color: var(--text-muted);
+  }
+
+  /* DONE */
+  .done-screen {
+    display: none; flex-direction: column; align-items: center;
+    gap: 14px; text-align: center; padding: 40px 36px;
+    background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: 16px; width: 100%; max-width: 760px;
+    box-shadow: var(--shadow-card);
+  }
+  .done-screen.visible { display: flex; }
+  .done-title { font-size: 20px; font-weight: 700; }
+  .done-sub   { color: var(--text-muted); font-size: 13px; }
+  .score-visual {
+    display: flex; width: 100%; max-width: 300px;
+    height: 8px; border-radius: 99px; overflow: hidden;
+    background: var(--border-soft);
+  }
+  .score-green { background: var(--green); transition: width 0.5s; }
+  .score-red   { background: var(--red);   transition: width 0.5s; }
+
+  @media (max-width: 580px) {
+    .card-question { font-size: 16px; }
+    .card-answer   { font-size: 13.5px; }
+    .card-face     { padding: 24px 18px; }
+    h1 { font-size: 18px; }
+    .btn { padding: 8px 14px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-row">
+    <span class="badge">DS476</span>
+    <h1>Assignments & Project Flash Cards</h1>
+  </div>
+  <p class="subtitle">Assignment 1: VM &nbsp;·&nbsp; Assignment 2: Pricing &nbsp;·&nbsp; Assignment 3: ACI &nbsp;·&nbsp; Project 1: ADDS &nbsp;·&nbsp; DevOps Project</p>
+</header>
+
+<div class="filter-bar">
+  <button class="filter-btn active" data-tag="all">All</button>
+  <button class="filter-btn" data-tag="a1">A1 — Virtual Machine</button>
+  <button class="filter-btn" data-tag="a2">A2 — Pricing Calculator</button>
+  <button class="filter-btn" data-tag="a3">A3 — Containers</button>
+  <button class="filter-btn" data-tag="p1">P1 — ADDS</button>
+  <button class="filter-btn" data-tag="devops">DevOps Project</button>
+</div>
+
+<div class="stats-row">
+  <div class="stat-chip chip-know">Know <span id="know-count">0</span></div>
+  <div class="stat-chip chip-review">Review <span id="review-count">0</span></div>
+  <div class="stat-chip chip-total"><span id="current-idx">1</span> / <span id="total-count">0</span></div>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-meta"><span>Progress</span><span id="progress-pct">0%</span></div>
+  <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+</div>
+
+<div class="card-area" id="card-area">
+  <div class="card" id="flashcard" onclick="flipCard()">
+    <div class="card-face card-front">
+      <span class="card-number" id="card-number-front"></span>
+      <span class="card-tag"    id="card-tag-front"></span>
+      <div class="card-question" id="card-question">Loading...</div>
+      <span class="card-hint">Tap to reveal answer</span>
+    </div>
+    <div class="card-face card-back">
+      <span class="card-number" id="card-number-back"></span>
+      <span class="card-tag"    id="card-tag-back"></span>
+      <div class="answer-label">Answer</div>
+      <div class="card-answer"  id="card-answer"></div>
+    </div>
+  </div>
+</div>
+
+<div class="done-screen" id="done-screen">
+  <div class="done-title">Deck complete!</div>
+  <div class="score-visual">
+    <div class="score-green" id="done-green-bar" style="width:0%"></div>
+    <div class="score-red"   id="done-red-bar"   style="width:0%"></div>
+  </div>
+  <div class="done-sub" id="done-stats"></div>
+  <button class="btn" onclick="restartAll()">Restart all</button>
+  <button class="btn btn-review" id="btn-retry-review" onclick="restartReview()">Retry missed cards only</button>
+</div>
+
+<div class="controls">
+  <button class="btn btn-review" onclick="markCard('review')">Review Later</button>
+  <button class="btn"            onclick="flipCard()">Flip</button>
+  <button class="btn btn-know"   onclick="markCard('know')">Got It</button>
+</div>
+
+<div class="nav-controls">
+  <button class="btn btn-nav" id="btn-prev" onclick="navCard(-1)">&larr; Prev</button>
+  <button class="btn btn-nav" id="btn-next" onclick="navCard(1)">Next &rarr;</button>
+</div>
+
+<p class="kb-hint">
+  <kbd>Space</kbd> flip &nbsp;·&nbsp; <kbd>→</kbd> Got it &nbsp;·&nbsp; <kbd>←</kbd> Review &nbsp;·&nbsp; <kbd>P</kbd> Prev &nbsp;·&nbsp; <kbd>N</kbd> Next
+</p>
+
+<script>
+const ALL_CARDS = [
+
+  // =====================================================================
+  // ASSIGNMENT 1 — Create a Virtual Machine
+  // =====================================================================
+  { tag:"a1", q:"What is an Azure Virtual Machine (VM)?", a:"An IaaS resource that provides an on-demand, scalable computing environment in the cloud. You control the OS, software, and configuration while Microsoft manages the physical hardware." },
+  { tag:"a1", q:"What Resource Group was used in Assignment 1, and why do Resource Groups matter?", a:"Resource group: <b>myRGVM</b>. A Resource Group is a logical container that holds related Azure resources. It simplifies management, billing, and deletion — deleting the group removes all resources inside it." },
+  { tag:"a1", q:"What VM image and size were configured in Assignment 1?", a:"Image: <b>Windows Server 2019 Datacenter - Gen1</b><br>Size: <b>Standard D2s v3</b> (2 vCPUs, 8 GiB RAM) or another low-cost size." },
+  { tag:"a1", q:"Which inbound ports were opened on the VM in Assignment 1, and why?", a:"<b>RDP (port 3389)</b>: to remotely connect to the VM from Windows using the Remote Desktop Protocol.<br><b>HTTP (port 80)</b>: to allow web traffic so the IIS web server page is accessible from a browser." },
+  { tag:"a1", q:"What is RDP and how was it used to connect to the VM?", a:"<b>RDP (Remote Desktop Protocol)</b>: allows graphical remote access to a Windows machine over the network.<br>Steps: Download the .rdp file from the VM Overview blade, open it, enter credentials (<code>azureuser / Pa$$w0rd1234</code>) to connect." },
+  { tag:"a1", q:"What PowerShell command was used to install IIS on the VM?", a:"<code>Install-WindowsFeature -name Web-Server -IncludeManagementTools</code><br>This installs Internet Information Services (IIS) including management tools without requiring a reboot." },
+  { tag:"a1", q:"What is IIS and what role does it play in Assignment 1?", a:"<b>IIS (Internet Information Services)</b> is Microsoft's web server software. After installation, the VM can serve web pages. The default IIS welcome page was verified by accessing the VM's <b>public IP address</b> in a browser." },
+  { tag:"a1", q:"What is a Public IP Address in Azure and why was it needed in Assignment 1?", a:"A Public IP allows resources to communicate with the internet. It was needed so the IIS web page hosted on the VM could be accessed externally from a browser using the VM's IP address." },
+  { tag:"a1", q:"What is the difference between a Public IP and a Private IP in Azure VMs?", a:"<b>Public IP</b>: reachable from the internet — used for external access (web server, RDP).<br><b>Private IP</b>: only reachable within the Virtual Network — used for internal VM-to-VM communication." },
+  { tag:"a1", q:"Why is it important to delete resources after completing an Azure lab?", a:"Azure resources (especially running VMs) continue to incur charges even when idle. Deleting the resource group after each session prevents unexpected costs on the Azure for Students subscription." },
+  { tag:"a1", q:"What is Boot Diagnostics in Azure VMs and what setting was chosen?", a:"Boot Diagnostics captures serial console output and screenshots of the VM at boot. In Assignment 1 it was set to <b>Disable</b> to keep the configuration simple and reduce storage costs." },
+  { tag:"a1", q:"What is a Virtual Network (VNet) and was one created in Assignment 1?", a:"A VNet is an isolated network in Azure where resources communicate securely. In Assignment 1, Azure created a default VNet (<b>myRGVM-vnet</b>) automatically when the VM was provisioned." },
+
+  // =====================================================================
+  // ASSIGNMENT 2 — Azure Pricing Calculator
+  // =====================================================================
+  { tag:"a2", q:"What was the scenario in Assignment 2 and which Azure region was used?", a:"Designing infrastructure for a small web application in the <b>Middle East</b>. Region: <b>UAE North</b>.<br>Resources: 1 Linux VM (B1s), 1 Public IP (Basic/Static), 1 Managed Disk, 100 GB Blob Storage (LRS)." },
+  { tag:"a2", q:"What VM was configured in the Pricing Calculator and what pricing model was used?", a:"<b>VM</b>: Linux, B1s instance, UAE North<br><b>Usage</b>: 730 hours/month (full month)<br><b>Pricing model</b>: Pay-As-You-Go — billed per hour of actual use, no upfront commitment." },
+  { tag:"a2", q:"What storage was added in Assignment 2 and what redundancy type was chosen?", a:"<b>Azure Blob Storage</b>: General Purpose v2, UAE North, 100 GB capacity<br><b>Redundancy</b>: <b>LRS (Locally Redundant Storage)</b> — lowest cost option, replicates 3x within one datacenter." },
+  { tag:"a2", q:"What happens to cost if the VM runs only 8 hours per day instead of 24?", a:"Cost drops significantly. Instead of 730 hours/month, it runs ~240 hours/month (8h x 30 days). Since VMs are billed per hour on Pay-As-You-Go, running 8h/day saves roughly <b>67%</b> of the VM compute cost." },
+  { tag:"a2", q:"How much can be saved using Reserved Instances compared to Pay-As-You-Go?", a:"Up to <b>72% savings</b> with a 3-year reservation, or ~40-55% with a 1-year reservation. Best for predictable, always-on workloads where you can commit to a term." },
+  { tag:"a2", q:"What are the three Azure pricing models? Compare them.", a:"<b>Pay-As-You-Go</b>: billed per second/hour, no commitment, most flexible but most expensive.<br><b>Reserved</b>: 1 or 3-year commitment, up to 72% discount, best for stable workloads.<br><b>Spot</b>: uses unused Azure capacity, up to 90% discount, but can be evicted anytime — for interruptible jobs only." },
+  { tag:"a2", q:"Why is cost estimation important before deploying to Azure?", a:"To avoid unexpected bills, plan budgets accurately, compare architecture options, choose the right region and VM size, and identify optimization opportunities (reserved instances, right-sizing) before committing resources." },
+  { tag:"a2", q:"What is the difference between the Pricing Calculator and the TCO Calculator?", a:"<b>Pricing Calculator</b>: estimates the cost of Azure services you plan to use — used <i>before deployment</i>.<br><b>TCO Calculator</b>: estimates how much you <i>save by migrating</i> from on-premises to Azure — compares on-prem vs cloud costs." },
+  { tag:"a2", q:"What is a Managed Disk in Azure and why is it used with VMs?", a:"A Managed Disk is Azure-managed block storage for VMs. Azure handles replication, backups, and scaling. It simplifies disk management vs unmanaged disks and is the recommended option for production VMs." },
+  { tag:"a2", q:"What factors affect the cost of Blob Storage in Azure?", a:"Region, storage tier (Hot/Cool/Cold/Archive), redundancy type (LRS/ZRS/GRS/GZRS), capacity (GB stored), and data operations (read/write transactions). LRS in a low-cost region is cheapest." },
+
+  // =====================================================================
+  // ASSIGNMENT 3 — Azure Container Instances (ACI)
+  // =====================================================================
+  { tag:"a3", q:"What is Azure Container Instances (ACI)?", a:"A serverless container service that runs Docker containers directly in Azure without managing VMs or orchestration infrastructure. It is the fastest way to run a container in Azure — billed per second of use." },
+  { tag:"a3", q:"What is the difference between a Virtual Machine and a Container?", a:"<b>VM</b>: full OS, heavy, slower to start, isolated at hardware level — IaaS.<br><b>Container</b>: shares the host OS kernel, lightweight, starts in seconds, packages app + dependencies — more portable and efficient." },
+  { tag:"a3", q:"What Docker image was deployed in Assignment 3, and what does it show?", a:"Image: <code>mcr.microsoft.com/azuredocs/aci-helloworld</code><br>A public Microsoft sample image that displays a simple <b>Welcome to Azure Container Instances</b> web page." },
+  { tag:"a3", q:"What is an FQDN in the context of ACI and how is it formed?", a:"<b>FQDN (Fully Qualified Domain Name)</b>: a human-readable DNS address for the container.<br>Format: <code>&lt;dns-label&gt;.&lt;region&gt;.azurecontainer.io</code><br>Example: <code>20234567-aci-a12b.uaenorth.azurecontainer.io</code>" },
+  { tag:"a3", q:"What is the difference between accessing a container via FQDN vs Public IP?", a:"Both reach the same container, but the <b>FQDN</b> is a stable, readable DNS name that does not change. The <b>Public IP</b> may change on redeployment. The FQDN was required for lab submission." },
+  { tag:"a3", q:"What networking configuration was set up for the ACI in Assignment 3?", a:"A <b>public DNS label</b> was assigned under the Networking tab to make the container publicly reachable via its FQDN. The DNS label must be <b>globally unique</b> across all of Azure in that region." },
+  { tag:"a3", q:"What is the benefit of using ACI over a VM for running containers?", a:"No infrastructure to manage, faster provisioning (seconds vs minutes), serverless billing (per second), built-in public IP and FQDN support, ideal for short-lived or event-driven workloads." },
+  { tag:"a3", q:"What OS type was used for the ACI container in Assignment 3?", a:"<b>Linux</b>. The aci-helloworld image is Linux-based. ACI supports both Linux and Windows containers, but Linux containers are lighter and faster to start." },
+  { tag:"a3", q:"What is a container registry and what was used as the image source in Assignment 3?", a:"A container registry stores Docker images. In Assignment 3 the source was <b>Docker Hub or other registry</b> (public), specifically Microsoft's public registry at <code>mcr.microsoft.com</code>." },
+  { tag:"a3", q:"What is the IaaS vs PaaS vs serverless classification for ACI?", a:"ACI is considered <b>serverless / PaaS</b>. You provide only the container image and configuration — Azure manages all underlying infrastructure (OS, VM, networking). You are abstracted from the server layer entirely." },
+
+  // =====================================================================
+  // PROJECT 1 — Active Directory Domain Services (ADDS)
+  // =====================================================================
+  { tag:"p1", q:"What was the overall goal of Project 1 (ADDS)?", a:"Build a multi-VM Azure environment with a <b>Domain Controller</b> (ADDS), a <b>Web Server</b> (IIS), and a <b>Client VM</b>, each on separate Virtual Networks connected via VNet Peering, all joined to the same Windows domain." },
+  { tag:"p1", q:"What are the components of Project 1's architecture?", a:"1 Resource Group (DS476-project1-rg)<br>3 Virtual Machines: dc-vm, webserver-vm, client-vm<br>3 Virtual Networks: DS476-vnet1/2/3<br>3 Subnets: one per VNet<br>3 VNet Peering connections (full mesh)" },
+  { tag:"p1", q:"What is Azure Virtual Network (VNet)?", a:"An isolated, logically defined network in Azure where resources communicate securely. Each VNet has its own address space and subnets. VMs in different VNets cannot communicate by default — VNet Peering is needed." },
+  { tag:"p1", q:"What is VNet Peering and why was it needed in Project 1?", a:"VNet Peering connects two Azure VNets so their resources can communicate using private IP addresses, as if they were on the same network. Needed because dc-vm, webserver-vm, and client-vm were on 3 separate VNets." },
+  { tag:"p1", q:"How many VNet Peerings were configured in Project 1 and between which VNets?", a:"3 peering connections (bidirectional requires 2 peerings per pair):<br>vnet1 (dc) — vnet2 (webserver)<br>vnet1 (dc) — vnet3 (client)<br>vnet2 (webserver) — vnet3 (client)" },
+  { tag:"p1", q:"What is Active Directory Domain Services (ADDS)?", a:"A Windows Server role that provides centralized identity management. It stores user accounts, group policies, and authentication for a domain. The Domain Controller (dc-vm) hosts ADDS and authenticates all domain-joined machines." },
+  { tag:"p1", q:"What was the domain name and user structure in Project 1?", a:"Domain: <b>studentID.DS476.com</b><br>Admin user: <b>studentID.admin</b> — member of Domain Administrators<br>Standard user: <b>studentID</b> — member of Domain Users" },
+  { tag:"p1", q:"What VM was the Domain Controller and what were its specs?", a:"Name: <b>dc-vm</b><br>Image: Windows Server 2025 Datacenter - x64 Gen2<br>Size: B2ms (2 vCPUs, 8 GiB RAM)<br>VNet: DS476-vnet1, Subnet: vnet1-subnet1, Public IP: Yes" },
+  { tag:"p1", q:"What is IIS and how was it configured on the webserver-vm?", a:"<b>IIS (Internet Information Services)</b> is Microsoft's web server. Installed via Server Manager on webserver-vm. The default web page title was modified to <b>studentID's Windows Server</b>. The client verified access via FQDN." },
+  { tag:"p1", q:"What is an FQDN and how was it used in Project 1's web server access?", a:"<b>FQDN (Fully Qualified Domain Name)</b>: a complete domain name including all labels. Example: <code>webserver.studentID.ds476.com</code>. The client-vm accessed the web server using the FQDN instead of an IP, which required DNS resolution via the domain controller." },
+  { tag:"p1", q:"What is the difference between a Local Admin account and a Domain Admin account?", a:"<b>Local Admin</b>: only valid on one machine — created at VM setup.<br><b>Domain Admin</b>: valid across all domain-joined machines — managed by the Domain Controller. Project 1 required login via the <b>domain admin</b> account to demonstrate ADDS functionality." },
+  { tag:"p1", q:"What is a Subnet in Azure and how was it used in Project 1?", a:"A subnet is a range of IP addresses within a VNet that segments the network. Each VNet in Project 1 had one subnet (vnet1-subnet1, vnet2-subnet1, vnet3-subnet1). Each VM was assigned to its VNet's subnet." },
+  { tag:"p1", q:"What is a Resource Group and what was its role in Project 1?", a:"A logical container for all related Azure resources. Project 1 used <b>DS476-project1-rg</b> to group all 3 VMs, 3 VNets, peering connections, and NICs. Deleting the group removes all resources at once." },
+  { tag:"p1", q:"What client machine was used in Project 1 and why Windows 11?", a:"Name: <b>client-vm</b>, Image: <b>Windows 11 Pro - x64 Gen2</b>. Windows 11 is a modern workstation OS that can join a Windows domain. It was used to simulate an end-user machine accessing domain resources and the web server via FQDN." },
+
+  // =====================================================================
+  // DEVOPS PROJECT — CI/CD with GitHub Actions + Docker
+  // =====================================================================
+  { tag:"devops", q:"What was the goal of the DevOps project?", a:"Build a CI/CD pipeline for a Python Flask web app that:<br>1. Runs <b>unit tests</b> (pytest)<br>2. Runs a <b>security scan</b> (Bandit)<br>3. <b>Builds</b> a Docker image<br>4. <b>Pushes</b> the image to Docker Hub<br>5. <b>Pulls and runs</b> the container on Ubuntu via Docker" },
+  { tag:"devops", q:"What is CI/CD and how was it implemented in the DevOps project?", a:"<b>CI (Continuous Integration)</b>: automatically test and validate code on every push.<br><b>CD (Continuous Deployment)</b>: automatically build and deploy after tests pass.<br>Implemented using <b>GitHub Actions</b> — a workflow defined in <code>.github/workflows/web-app-demo.yml</code>." },
+  { tag:"devops", q:"What are the two jobs in the GitHub Actions workflow and what does each do?", a:"<b>build-test-scan</b>: Checks out code, sets up Python, installs dependencies, runs pytest (unit tests), runs Bandit (security scan).<br><b>docker-deploy</b>: Runs only after build-test-scan passes. Logs into Docker Hub, builds image, pushes to Docker Hub." },
+  { tag:"devops", q:"What is pytest and what was it used to test in the DevOps project?", a:"<b>pytest</b>: Python testing framework. It was used to run unit tests on the <code>add_numbers()</code> function in <code>app.py</code>. Example test: <code>assert add_numbers(2, 3) == 5</code>. CI fails if any test fails." },
+  { tag:"devops", q:"What is Bandit and why was it used in the CI pipeline?", a:"<b>Bandit</b>: a Python static analysis tool that scans code for common <b>security vulnerabilities</b> (e.g., hardcoded passwords, insecure functions). Run via <code>bandit -r .</code> in the pipeline to enforce security standards before deployment." },
+  { tag:"devops", q:"What is Docker and what is a Dockerfile?", a:"<b>Docker</b>: platform for building, shipping, and running applications in isolated containers.<br><b>Dockerfile</b>: a text file with instructions to build a Docker image. In the project: uses <code>python:3.10-slim</code>, installs requirements, copies app files, exposes port 8080." },
+  { tag:"devops", q:"What is Docker Hub and how was it used in the DevOps project?", a:"<b>Docker Hub</b>: a public container registry where Docker images are stored and shared. The CI/CD pipeline built the image and <b>pushed</b> it to Docker Hub. The Ubuntu terminal then <b>pulled</b> the image from Docker Hub and ran the container." },
+  { tag:"devops", q:"What are GitHub Actions Secrets and why were they used?", a:"Encrypted environment variables stored in GitHub repo settings. Used to securely pass <b>DOCKERHUB_USERNAME</b> and <b>DOCKERHUB_TOKEN</b> to the workflow without exposing credentials in code. Accessed in YAML as <code>${{ secrets.DOCKERHUB_TOKEN }}</code>." },
+  { tag:"devops", q:"What Docker commands were used to pull and run the container on Ubuntu?", a:"<code>docker pull USERNAME/gp1-demo:latest</code> — downloads the image from Docker Hub.<br><code>docker run -it --rm -p 8080:8080 USERNAME/gp1-demo:latest</code> — runs the container, mapping host port 8080 to container port 8080." },
+  { tag:"devops", q:"What is the difference between docker build, docker push, and docker pull?", a:"<b>docker build</b>: creates an image from a Dockerfile on your local machine.<br><b>docker push</b>: uploads the image to a registry (Docker Hub).<br><b>docker pull</b>: downloads an image from a registry to your machine." },
+  { tag:"devops", q:"What is the purpose of the needs keyword in GitHub Actions?", a:"<code>needs: build-test-scan</code> in the docker-deploy job ensures the Docker build and push only run <b>after</b> the test and security scan job completes successfully. If tests fail, deployment is blocked." },
+  { tag:"devops", q:"What is the application that was containerized and what does it do?", a:"A Python <b>Flask</b> web application (<code>app.py</code>). It has one route (<code>/</code>) that returns a JSON response: <code>{status: ok, message: Hello from gp1-demo!}</code>. It runs on port 8080." },
+  { tag:"devops", q:"What is WSL and why was it used in the DevOps project?", a:"<b>WSL (Windows Subsystem for Linux)</b>: runs a Linux environment inside Windows without a VM. Used to run Docker commands in an Ubuntu terminal on Windows. Docker Desktop integrates with WSL to provide Linux container support." },
+  { tag:"devops", q:"What is the relationship between DevOps concepts and Azure Cloud services?", a:"DevOps practices (CI/CD, containers) are deployed <i>on</i> cloud infrastructure. Azure provides services like <b>Azure Container Instances</b> (run containers), <b>Azure DevOps</b> / GitHub Actions (CI/CD), and <b>Azure Container Registry</b> (private Docker registry)." },
+  { tag:"devops", q:"What security concept does Bandit relate to in the AZ-900 context?", a:"Bandit implements <b>DevSecOps</b> — integrating security into the development pipeline (shift-left security). Related to AZ-900 concepts: <b>Microsoft Defender for Cloud</b> (security recommendations), <b>Zero Trust</b> (assume breach, verify at every step)." },
+];
+
+let currentDeck = [], currentIndex = 0, isFlipped = false;
+let knowCount = 0, reviewCount = 0, seenCount = 0;
+let currentFilter = 'all', reviewDeck = [];
+
+const TAG_LABELS = { a1:'A1 — VM', a2:'A2 — Pricing', a3:'A3 — ACI', p1:'P1 — ADDS', devops:'DevOps' };
+
+function buildDeck(f) { return f === 'all' ? [...ALL_CARDS] : ALL_CARDS.filter(c => c.tag === f); }
+function shuffle(arr) {
+  for (let i = arr.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+  return arr;
+}
+
+function startDeck(deck) {
+  currentDeck = shuffle(deck);
+  currentIndex = 0; knowCount = 0; reviewCount = 0; seenCount = 0; reviewDeck = [];
+  document.getElementById('done-screen').classList.remove('visible');
+  document.getElementById('card-area').style.display = 'block';
+  document.querySelector('.controls').style.display = 'flex';
+  document.querySelector('.nav-controls').style.display = 'flex';
+  document.querySelector('.kb-hint').style.display = 'block';
+  renderCard(); updateStats();
+}
+
+function renderCard() {
+  const card = currentDeck[currentIndex];
+  if (!card) { showDone(); return; }
+  const fc = document.getElementById('flashcard');
+  fc.classList.remove('flipped'); isFlipped = false;
+  document.getElementById('card-question').innerHTML = card.q;
+  document.getElementById('card-answer').innerHTML   = card.a;
+  const label = TAG_LABELS[card.tag] || card.tag;
+  const cls   = 'card-tag tag-' + card.tag;
+  const num   = (currentIndex+1) + '/' + currentDeck.length;
+  ['front','back'].forEach(s => {
+    document.getElementById('card-tag-'+s).className   = cls;
+    document.getElementById('card-tag-'+s).textContent = label;
+    document.getElementById('card-number-'+s).textContent = num;
+  });
+  updateStats(); updateNavButtons();
+}
+
+function flipCard() {
+  isFlipped = !isFlipped;
+  document.getElementById('flashcard').classList.toggle('flipped', isFlipped);
+}
+
+function markCard(result) {
+  if (!isFlipped) { flipCard(); return; }
+  if (result === 'know') knowCount++;
+  else { reviewCount++; reviewDeck.push(currentDeck[currentIndex]); }
+  seenCount++; currentIndex++;
+  if (currentIndex >= currentDeck.length) { showDone(); return; }
+  renderCard(); updateStats();
+}
+
+function navCard(dir) {
+  const next = currentIndex + dir;
+  if (next < 0 || next >= currentDeck.length) return;
+  currentIndex = next; renderCard(); updateStats();
+}
+
+function updateNavButtons() {
+  const p = document.getElementById('btn-prev');
+  const n = document.getElementById('btn-next');
+  if (p) p.disabled = currentIndex === 0;
+  if (n) n.disabled = currentIndex >= currentDeck.length - 1;
+}
+
+function updateStats() {
+  const total = currentDeck.length;
+  const pct = total ? Math.round((seenCount/total)*100) : 0;
+  document.getElementById('know-count').textContent   = knowCount;
+  document.getElementById('review-count').textContent = reviewCount;
+  document.getElementById('current-idx').textContent  = Math.min(currentIndex+1, total);
+  document.getElementById('total-count').textContent  = total;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-pct').textContent  = pct + '%';
+}
+
+function showDone() {
+  document.getElementById('card-area').style.display = 'none';
+  document.querySelector('.controls').style.display  = 'none';
+  document.querySelector('.nav-controls').style.display = 'none';
+  document.querySelector('.kb-hint').style.display   = 'none';
+  const screen = document.getElementById('done-screen');
+  screen.classList.add('visible');
+  const total = currentDeck.length;
+  const pct = total ? Math.round((knowCount/total)*100) : 0;
+  document.getElementById('done-stats').textContent =
+    'Got ' + knowCount + ' of ' + total + ' correct (' + pct + '%) · ' + reviewCount + ' to review';
+  document.getElementById('done-green-bar').style.width = pct + '%';
+  document.getElementById('done-red-bar').style.width   = (100-pct) + '%';
+  document.getElementById('btn-retry-review').style.display = reviewDeck.length > 0 ? '' : 'none';
+}
+
+function restartAll()    { startDeck(buildDeck(currentFilter)); }
+function restartReview() { if (reviewDeck.length) startDeck([...reviewDeck]); }
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = btn.dataset.tag;
+    startDeck(buildDeck(currentFilter));
+  });
+});
+
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space')       { e.preventDefault(); flipCard(); }
+  else if (e.code === 'ArrowRight') { if (isFlipped) markCard('know');   else flipCard(); }
+  else if (e.code === 'ArrowLeft')  { if (isFlipped) markCard('review'); else flipCard(); }
+  else if (e.code === 'KeyN')  navCard(1);
+  else if (e.code === 'KeyP')  navCard(-1);
+});
+
+startDeck(buildDeck('all'));
+</script>
+</body>
+</html>
